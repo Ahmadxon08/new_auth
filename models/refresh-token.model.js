@@ -10,10 +10,6 @@ const refreshTokenSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  expiresAt: {
-    type: Date,
-    required: true,
-  },
 
   isRevoked: {
     type: Boolean,
@@ -30,7 +26,7 @@ const refreshTokenSchema = new mongoose.Schema({
   },
 });
 
-refreshTokenSchema.virtual("isExpired").get(() => {
+refreshTokenSchema.virtual("isExpired").get(function () {
   return Date.now() >= this.expiresAt;
 });
 

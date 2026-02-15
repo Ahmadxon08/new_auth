@@ -3,6 +3,7 @@ import { User } from "../models/user.model.js";
 import { comparePassword, hashPassword } from "../utils/password.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 import { RefreshToken } from "../models/refresh-token.model.js";
+import fs from "fs";
 
 export const register = async ({ username, email, password }) => {
   const existingUser = await User.findOne({ email });
@@ -35,13 +36,43 @@ export const login = async ({ email, password }, ip, userAgent) => {
   const accessToken = generateAccessToken(user);
   const refreshTokenString = generateRefreshToken();
 
-  const refreshToken = await RefreshToken.create({
+  let refreshToken;
+  const expiresAt = dayjs().add(7, "day").toDate();
+  const payload = {
     user: user._id,
     token: refreshTokenString,
-    expiresAt: dayjs().add(7, "day").toDate(),
+    expiresAt,
     ipAddress: ip,
     userAgent,
-  });
+  };
+
+  try {
+    if (!expiresAt) {
+      throw new Error("Failed to compute expiresAt for refresh token");
+    }
+
+    console.log(
+      "[auth.service] Creating RefreshToken with expiresAt:",
+      expiresAt,
+    );
+    refreshToken = await RefreshToken.create(payload);
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    console.error("[auth.service] RefreshToken create error:", msg);
+    try {
+      fs.appendFileSync(
+        "refresh_error.log",
+        `[${new Date().toISOString()}] RefreshToken create error: ${msg} -- payload: ${JSON.stringify(payload)}\n`,
+      );
+    } catch (e) {
+      console.error(
+        "Failed to write refresh_error.log:",
+        e && e.message ? e.message : e,
+      );
+    }
+
+    throw new Error(`${msg} -- payload logged to refresh_error.log`);
+  }
 
   return {
     accessToken,

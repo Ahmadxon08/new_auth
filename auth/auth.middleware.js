@@ -20,3 +20,27 @@ export const authenticate = async (req, res, next) => {
     res.status(401).json({ message: "Invalid or expired token" });
   }
 };
+
+export const authorize = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+    if (roles.length === 0) {
+      return next();
+    }
+    if (!roles.includes(req.user.role)) {
+      console.log(
+        `Forbidden access attempt by user ${req.user.id} with role ${req.user.role}`,
+      );
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: You don't have permission to access this resource",
+      });
+    }
+    next();
+  };
+};

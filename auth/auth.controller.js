@@ -10,6 +10,7 @@ export const register = async (req, res) => {
     res.status(400).json({
       success: false,
       message: error.message,
+      stack: error.stack,
     });
   }
 };
@@ -39,6 +40,7 @@ export const login = async (req, res) => {
     res.status(400).json({
       success: false,
       message: error.message,
+      stack: error.stack,
     });
   }
 };
@@ -68,6 +70,7 @@ export const refresh = async (req, res) => {
     res.status(400).json({
       success: false,
       message: error.message,
+      stack: error.stack,
     });
   }
 };
@@ -92,6 +95,7 @@ export const logout = async (req, res) => {
     res.status(400).json({
       success: false,
       message: error.message,
+      stack: error.stack,
     });
   }
 };
