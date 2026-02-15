@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 
+// Refresh token modeli
 const refreshTokenSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -10,7 +11,10 @@ const refreshTokenSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-
+  expiresAt: {
+    type: Date,
+    required: true,
+  },
   isRevoked: {
     type: Boolean,
     default: false,
@@ -19,7 +23,6 @@ const refreshTokenSchema = new mongoose.Schema({
     type: String,
     default: null,
   },
-
   ipAddress: {
     type: String,
     default: null,

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
-import bcrypt from "bcrypt";
+
+// Foydalanuvchi modeli
 const userSchema = new mongoose.Schema(
   {
     username: {
@@ -21,7 +22,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["user", "admin"],
+      enum: ["user", "admin", "superAdmin"],
       default: "user",
     },
     isActive: {
@@ -38,9 +39,10 @@ const userSchema = new mongoose.Schema(
   },
 );
 
-userSchema.methods.comparePassword = async function (candidatePassword) {
-  return bcrypt.compare(candidatePassword, this.password);
-};
+// Ortigcha method - utils/password.js da bor
+// userSchema.methods.comparePassword = async function (candidatePassword) {
+//   return bcrypt.compare(candidatePassword, this.password);
+// };
 
 if (mongoose.models.User) {
   delete mongoose.models.User;

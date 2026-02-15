@@ -10,6 +10,7 @@
     "dev": "nodemon --watch server.js",
     "start": "node server.js",
     "start:prod": "NODE_ENV=production node server.js",
+    "create-admin": "node auth/create.admin.js",
     "lint": "eslint . --ext .js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

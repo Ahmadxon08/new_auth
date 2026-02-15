@@ -3,8 +3,12 @@ import { User } from "../models/user.model.js";
 import { comparePassword, hashPassword } from "../utils/password.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 import { RefreshToken } from "../models/refresh-token.model.js";
-import fs from "fs";
 
+/**
+ * Yangi foydalanuvchi ro'yxatdan o'tkazadi
+ * @param {Object} userData - {username, email, password}
+ * @returns {Object} - Foydalanuvchi ma'lumotlari (passwordsiz)
+ */
 export const register = async ({ username, email, password }) => {
   const existingUser = await User.findOne({ email });
   if (existingUser) {
@@ -16,6 +20,7 @@ export const register = async ({ username, email, password }) => {
     username,
     email,
     password: hashed,
+    role: "user",
   });
 
   return {
@@ -26,6 +31,13 @@ export const register = async ({ username, email, password }) => {
   };
 };
 
+/**
+ * Foydalanuvchi login qiladi va tokenlarni yaratadi
+ * @param {Object} credentials - {email, password}
+ * @param {string} ip - IP manzil
+ * @param {string} userAgent - Brauzer agenti
+ * @returns {Object} - {accessToken, refreshToken}
+ */
 export const login = async ({ email, password }, ip, userAgent) => {
   const user = await User.findOne({ email });
   if (!user) throw new Error("Invalid email or password");
@@ -59,19 +71,7 @@ export const login = async ({ email, password }, ip, userAgent) => {
   } catch (err) {
     const msg = err && err.message ? err.message : String(err);
     console.error("[auth.service] RefreshToken create error:", msg);
-    try {
-      fs.appendFileSync(
-        "refresh_error.log",
-        `[${new Date().toISOString()}] RefreshToken create error: ${msg} -- payload: ${JSON.stringify(payload)}\n`,
-      );
-    } catch (e) {
-      console.error(
-        "Failed to write refresh_error.log:",
-        e && e.message ? e.message : e,
-      );
-    }
-
-    throw new Error(`${msg} -- payload logged to refresh_error.log`);
+    throw new Error("Failed to create refresh token");
   }
 
   return {
@@ -80,6 +80,19 @@ export const login = async ({ email, password }, ip, userAgent) => {
   };
 };
 
+/**
+ * Barcha foydalanuvchilarni qaytaradi (passwordsiz)
+ * @returns {Array} - Foydalanuvchilar ro'yxati
+ */
+export const getAllUsers = async () => {
+  const users = await User.find().select("-password");
+  return users;
+};
+
+/**
+ * Refresh tokenni bekor qiladi (logout uchun)
+ * @param {string} refreshToken - Refresh token
+ */
 export const logOut = async (refreshToken) => {
   const existing = await RefreshToken.findOne({ token: refreshToken });
 
@@ -89,6 +102,11 @@ export const logOut = async (refreshToken) => {
   }
 };
 
+/**
+ * Refresh token yordamida yangi tokenlarni yaratadi
+ * @param {Object} data - {token, ip, userAgent}
+ * @returns {Object} - {accessToken, refreshToken}
+ */
 export const refresh = async ({ token, ip, userAgent }) => {
   const refreshTokenDoc = await RefreshToken.findOne({ token });
   if (!refreshTokenDoc) throw new Error("Invalid refresh token");
@@ -114,4 +132,27 @@ export const refresh = async ({ token, ip, userAgent }) => {
     accessToken,
     refreshToken: refreshTokenString,
   };
+};
+
+/**
+ * Foydalanuvchi rolini o'zgartiradi (faqat admin uchun)
+ * @param {string} userId - Foydalanuvchi ID
+ * @param {string} newRole - Yangi rol (user, admin, superAdmin)
+ * @returns {Object} - O'zgartirilgan foydalanuvchi
+ */
+export const updateUserRole = async (userId, newRole) => {
+  const validRoles = ["user", "admin", "superAdmin"];
+  if (!validRoles.includes(newRole)) {
+    throw new Error(`Invalid role. Must be one of: ${validRoles.join(", ")}`);
+  }
+
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { role: newRole },
+    { new: true },
+  ).select("-password");
+
+  if (!user) throw new Error("User not found");
+
+  return user;
 };

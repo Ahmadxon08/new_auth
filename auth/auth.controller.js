@@ -1,4 +1,10 @@
 import * as authService from "./auth.service.js";
+
+/**
+ * Yangi foydalanuvchi ro'yxatdan o'tkazadi
+ * @param {Object} req - Express request obyekti
+ * @param {Object} res - Express response obyekti
+ */
 export const register = async (req, res) => {
   try {
     const user = await authService.register(req.body);
@@ -10,11 +16,15 @@ export const register = async (req, res) => {
     res.status(400).json({
       success: false,
       message: error.message,
-      stack: error.stack,
     });
   }
 };
 
+/**
+ * Foydalanuvchi login qiladi va access/refresh tokenlarni qaytaradi
+ * @param {Object} req - Express request obyekti
+ * @param {Object} res - Express response obyekti
+ */
 export const login = async (req, res) => {
   try {
     const { accessToken, refreshToken } = await authService.login(
@@ -45,6 +55,11 @@ export const login = async (req, res) => {
   }
 };
 
+/**
+ * Refresh token yordamida yangi access token yaratadi
+ * @param {Object} req - Express request obyekti
+ * @param {Object} res - Express response obyekti
+ */
 export const refresh = async (req, res) => {
   try {
     const token = req.cookies.refreshToken;
@@ -75,6 +90,11 @@ export const refresh = async (req, res) => {
   }
 };
 
+/**
+ * Joriy foydalanuvchi ma'lumotlarini qaytaradi (authenticate middleware orqali)
+ * @param {Object} req - Express request obyekti
+ * @param {Object} res - Express response obyekti
+ */
 export const getMe = async (req, res) => {
   try {
     res.json(req.user);
@@ -83,6 +103,30 @@ export const getMe = async (req, res) => {
   }
 };
 
+/**
+ * Barcha foydalanuvchilarni qaytaradi (faqat admin/superAdmin uchun)
+ * @param {Object} req - Express request obyekti
+ * @param {Object} res - Express response obyekti
+ */
+export const getAllUsers = async (req, res) => {
+  try {
+    const users = await authService.getAllUsers();
+    res.json({
+      success: true,
+      message: "Users retrieved successfully",
+      totalUsers: users.length,
+      data: users,
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+/**
+ * Foydalanuvchi logout qiladi va refresh tokenni bekor qiladi
+ * @param {Object} req - Express request obyekti
+ * @param {Object} res - Express response obyekti
+ */
 export const logout = async (req, res) => {
   try {
     const token = req.cookies.refreshToken;
@@ -96,6 +140,37 @@ export const logout = async (req, res) => {
       success: false,
       message: error.message,
       stack: error.stack,
+    });
+  }
+};
+
+/**
+ * Foydalanuvchi rolini o'zgartiradi (faqat admin uchun)
+ * @param {Object} req - Express request obyekti
+ * @param {Object} res - Express response obyekti
+ */
+export const updateUserRole = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { role } = req.body;
+
+    if (!userId || !role) {
+      return res.status(400).json({
+        success: false,
+        message: "userId (in URL) and role (in body) are required",
+      });
+    }
+
+    const updatedUser = await authService.updateUserRole(userId, role);
+    res.json({
+      success: true,
+      message: "User role updated successfully",
+      data: updatedUser,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
     });
   }
 };

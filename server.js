@@ -4,6 +4,9 @@ import { env } from "./config/env.js";
 
 let server;
 
+/**
+ * Serverni ishga tushurish
+ */
 async function bootstrap() {
   try {
     // 1️⃣ DB bilan ulanish
@@ -23,7 +26,9 @@ async function bootstrap() {
   }
 }
 
-// Graceful shutdown function
+/**
+ * Graceful shutdown funksiyasi
+ */
 async function shutdown() {
   console.log("🛑 Shutdown signal received");
 

@@ -1,3 +1,10 @@
+/**
+ * Global error handler middleware
+ * @param {Error} err - Xatolik obyekti
+ * @param {Object} req - Express request
+ * @param {Object} res - Express response
+ * @param {Function} next - Next middleware
+ */
 export const errorHandler = (err, req, res, next) => {
   console.error(err); // server log, monitoring uchun
 
@@ -9,11 +16,6 @@ export const errorHandler = (err, req, res, next) => {
     status: "error",
     message: statusCode === 500 ? "Internal Server Error" : err.message,
   };
-
-  // Productionda stack chiqarilmaydi
-  if (process.env.NODE_ENV !== "production") {
-    response.stack = err.stack;
-  }
 
   res.status(statusCode).json(response);
 };

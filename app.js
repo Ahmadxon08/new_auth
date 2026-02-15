@@ -24,7 +24,7 @@ app.use(express.urlencoded({ extended: true }));
 // Cookie parser
 app.use(cookieParser());
 
-// CORS — production va local
+// CORS — production va local uchun
 app.use(
   cors({
     origin: process.env.FRONTEND_URL || "http://localhost:5173",
@@ -32,10 +32,10 @@ app.use(
   }),
 );
 
-// Rate limiting — brute force protection
+// Rate limiting — brute force himoyasi
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 min
-  max: 100, // 100 requests per IP
+  max: 100, // IP ga 100 so'rov
   message: "Too many requests from this IP, please try again later",
 });
 app.use(limiter);
